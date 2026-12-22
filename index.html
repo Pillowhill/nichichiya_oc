@@ -629,13 +629,23 @@ function paroTree(w){if(innerWidth<600)return paroTreeV(w);const sm=false,NW=sm?
  const box=n=>`style="left:${X(n)}px;top:${Y(n)}px;width:${NW}px;height:${NH}px"`;
  const html=nodes.map(n=>{if(!n.p)return `<a class="pn root" href="#w-${w.id}-about" ${box(n)}><b>${esc(L('main'))}</b><small>${esc(w.name)}</small></a>`;if(n.p.ext||n.p.rb)return extHtml(n,box(n));const vs=versOf(w,n.p.id);return `<a class="pn" href="#p-${w.id}-${n.p.id}" ${box(n)} title="${esc(n.p.desc)}"><b>${esc(n.p.name)}</b><small>${mav(vs)}${vs.length?vs.length+' 位角色':'尚無角色'}${n.kids.length?` · ${n.kids.length} 分支`:''}</small></a>`}).join('');
  return `<div class="pscroll"><div class="ptree" style="width:${Wt}px;height:${Ht}px"><svg width="${Wt}" height="${Ht}" aria-hidden="true">${paths}</svg>${html}</div></div>`}
-function wParo(w){return `<div class="sec-h"><h2>${ed('label:wParo',L('wParo'))}</h2>${E(`<button class="btn pri" data-act="addParo" data-p="${w.id}">${ic('plus')}新增分支</button>`)}</div><p class="note">${ed('label:paroNote',L('paroNote'))}</p>${paroTree(w)}${w.paros.length||extNodes(w).length?'':empty('還沒有分支。',EDIT?`<button class="btn pri" data-act="addParo" data-p="${w.id}">${ic('plus')}長出第一個分支</button>`:'')}`}
+function wParo(w){const items=w.paros||[];return `<div class="sec-h"><h2>${ed('label:wParo',L('wParo'))}</h2>${E(`<button class="btn pri" data-act="addParo" data-p="${w.id}">${ic('plus')}新增 Paro</button>`)}
+ </div>
+ <div class="kgrid">
+ ${items.map(p=>`
+ <a class="kcard" href="#p-${w.id}-${p.id}">
+ <b>${esc(p.name)}</b>
+ ${p.desc?`<p>${esc(p.desc)}</p>`:''}
+ </a>
+ `).join('')}
+ </div>
+ ${!items.length?empty('還沒有 Paro。',EDIT?`<button class="btn pri" data-act="addParo" data-p="${w.id}">${ic('plus')}新增 Paro</button>`:''):''}`;}
 function pvCards(list,w,fromParo){return `<div class="pvs"${!fromParo&&list.length?` data-sort="Pv" data-p="${list[0].c.id}"`:''}>${list.map(({c,v})=>`<article class="pv" data-sid="${v.id}">${v.img?`<div class="im"><img ${IM(v.img)} alt="${esc(v.title||c.name)}" loading="lazy" decoding="async" data-zoom data-group="pv${fromParo?v.paroId:c.id}" data-cap="${esc(capA(v.title||c.name,v.imgArtist))}">${credit(v.imgArtist,v.imgLink)}</div>`:''}<div class="b">${fromParo?`<a class="who" href="#c-${c.id}"><span>${pic(c.avatar,c.name)}</span>${esc(c.name)}</a>`:`<div class="path"><a href="#p-${w.id}-${v.paroId}">${esc(paroPath(w,v.paroId))}</a></div>`}<h3>${esc(v.title||c.name)}</h3>${v.summary?`<div class="prose">${fmt(v.summary)}</div>`:''}${v.fields.length?`<dl class="kv">${v.fields.map(f=>`<dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd>`).join('')}</dl>`:''}${E(`<div class="row" style="justify-content:flex-end">${ctl('Pv',c.id,v.id,{grip:!fromParo})}</div>`)}</div></article>`).join('')}</div>`}
 function vParo(w,p){const anc=paroAnc(w,p),kids=paroKids(w,p.id);
  const all=versOf(w,p.id),vs=all.filter(c=>c.paros.some(v=>v.paroId===p.id)).map(c=>({c,v:c.paros.find(v=>v.paroId===p.id)})),lk=all.filter(c=>!c.paros.some(v=>v.paroId===p.id));
  const k='paro:'+w.id+':'+p.id+':';
  return `<section class="band phead"><a class="back" href="#w-${w.id}-paro" style="color:var(--mut)">${ic('back')}${esc(w.name)} · ${esc(L('wParo'))}</a>
- <div class="pathline"><a href="#w-${w.id}-paro">${esc(L('main'))}</a>${anc.map(a=>`<span>›</span><a href="#p-${w.id}-${a.id}">${esc(a.name)}</a>`).join('')}<span>›</span><span>${lbl(k+'name',p.name)}</span></div>
+ <div class="pathline"><span>${lbl(k+'name',p.name)}</span></div>
  <h1>${ed(k+'name',p.name)}</h1>${p.desc||EDIT?`<p class="lead2">${ed(k+'desc',p.desc)}</p>`:''}
  ${E(`<div class="row" style="margin-top:20px"><button class="btn sm" data-act="edParo" data-p="${w.id}" data-id="${p.id}">${ic('edit')}編輯分支</button><button class="btn sm" data-act="addParo" data-p="${w.id}" data-parent="${p.id}">${ic('branch')}長出子分支</button><button class="btn sm" data-act="delParo" data-p="${w.id}" data-id="${p.id}">${ic('trash')}刪除</button></div>`)}</section>
  ${p.cover?`<div class="band" style="padding-top:8px;padding-bottom:8px"><div class="pcover"><img src="${esc(U(p.cover))}" alt="${esc(p.name)}" data-zoom data-group="pc${p.id}" data-cap="${esc(capA(p.name,p.coverArtist))}">${credit(p.coverArtist,p.coverLink)}</div></div>`:''}

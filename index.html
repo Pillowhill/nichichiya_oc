@@ -651,7 +651,7 @@ function vParo(w,p){const anc=paroAnc(w,p),kids=paroKids(w,p.id);
  const all=versOf(w,p.id),vs=all.filter(c=>c.paros.some(v=>v.paroId===p.id)).map(c=>({c,v:c.paros.find(v=>v.paroId===p.id)})),lk=all.filter(c=>!c.paros.some(v=>v.paroId===p.id));
  const k='paro:'+w.id+':'+p.id+':';
  return `<section class="band phead"><a class="back" href="#w-${w.id}-paro" style="color:var(--mut)">${ic('back')}${esc(w.name)} · ${esc(L('wParo'))}</a>
- <div class="pathline"><a href="#w-${w.id}-paro">${esc(L('main'))}</a>${anc.map(a=>`<span>›</span><a href="#p-${w.id}-${a.id}">${esc(a.name)}</a>`).join('')}<span>›</span><span>${lbl(k+'name',p.name)}</span></div>
+ <div class="pathline"><span>${lbl(k+'name',p.name)}</span></div>
  <h1>${ed(k+'name',p.name)}</h1>${p.desc||EDIT?`<p class="lead2">${ed(k+'desc',p.desc)}</p>`:''}
  ${E(`<div class="row" style="margin-top:20px"><button class="btn sm" data-act="edParo" data-p="${w.id}" data-id="${p.id}">${ic('edit')}編輯分支</button><button class="btn sm" data-act="addParo" data-p="${w.id}" data-parent="${p.id}">${ic('branch')}長出子分支</button><button class="btn sm" data-act="delParo" data-p="${w.id}" data-id="${p.id}">${ic('trash')}刪除</button></div>`)}</section>
  ${p.cover?`<div class="band" style="padding-top:8px;padding-bottom:8px"><div class="pcover"><img src="${esc(U(p.cover))}" alt="${esc(p.name)}" data-zoom data-group="pc${p.id}" data-cap="${esc(capA(p.name,p.coverArtist))}">${credit(p.coverArtist,p.coverLink)}</div></div>`:''}

@@ -643,7 +643,7 @@ function wParo(w){
  </a>
  `).join('')}
  </div>
- ${!items.length?empty('還沒有 Paro。',EDIT?`<button class="btn pri" data-act="addParo" data-p="${w.id}">${ic('plus')}新增 Paro</button>`:'')}
+ ${!items.length?empty('還沒有 Paro。',EDIT?`<button class="btn pri" data-act="addParo" data-p="${w.id}">${ic('plus')}新增 Paro</button>`:''):''}
  `;
 }
 function pvCards(list,w,fromParo){return `<div class="pvs"${!fromParo&&list.length?` data-sort="Pv" data-p="${list[0].c.id}"`:''}>${list.map(({c,v})=>`<article class="pv" data-sid="${v.id}">${v.img?`<div class="im"><img ${IM(v.img)} alt="${esc(v.title||c.name)}" loading="lazy" decoding="async" data-zoom data-group="pv${fromParo?v.paroId:c.id}" data-cap="${esc(capA(v.title||c.name,v.imgArtist))}">${credit(v.imgArtist,v.imgLink)}</div>`:''}<div class="b">${fromParo?`<a class="who" href="#c-${c.id}"><span>${pic(c.avatar,c.name)}</span>${esc(c.name)}</a>`:`<div class="path"><a href="#p-${w.id}-${v.paroId}">${esc(paroPath(w,v.paroId))}</a></div>`}<h3>${esc(v.title||c.name)}</h3>${v.summary?`<div class="prose">${fmt(v.summary)}</div>`:''}${v.fields.length?`<dl class="kv">${v.fields.map(f=>`<dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd>`).join('')}</dl>`:''}${E(`<div class="row" style="justify-content:flex-end">${ctl('Pv',c.id,v.id,{grip:!fromParo})}</div>`)}</div></article>`).join('')}</div>`}

@@ -283,7 +283,7 @@ main{min-height:60vh}
 .grip{display:inline-grid;place-items:center;width:34px;height:34px;flex:none;border-radius:999px;color:var(--mut);cursor:grab;touch-action:none}
 .grip:hover{background:var(--soft);color:var(--ink)}
 svg.i .f{fill:currentColor;stroke:none}
-.dragging{opacity:.6;outline:2px dashed var(--ac);outline-offset:3px;border-radius:var(--r)}
+.dragging{opacity:.6;pointer-events:none;outline:2px dashed var(--ac);outline-offset:3px;border-radius:var(--r)}
 body.sorting,body.sorting *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
 .ced{outline:1px dashed color-mix(in srgb,var(--mut) 55%,transparent);outline-offset:4px;border-radius:4px;cursor:text;min-width:1em;display:inline-block}
 .ced:hover{outline-color:var(--ac)}.ced:focus{outline:2px solid var(--ac)}

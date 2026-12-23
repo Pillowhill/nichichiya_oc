@@ -530,7 +530,7 @@ function tabsBar(base,tabs,cur,sortP,extra=''){return `<nav class="tabs" aria-la
 /* ---------- router ---------- */
 function parse(h){h=decodeURIComponent((h||'').replace(/^#/,''));let m;
  if(h==='settings')return{v:'settings'};
- if(m=/^w-([a-z0-9]+)(?:-([a-z]+))?$/.exec(h))return{v:'world',id:m[1],tab:m[2]||'chars'};
+ if(m=/^w-([a-z0-9]+)(?:-([a-z]+))?$/.exec(h))return{v:'world',id:m[1],tab:m[2]||'about'};
  if(m=/^p-([a-z0-9]+)-([a-z0-9]+)$/.exec(h))return{v:'paro',id:m[1],pid:m[2]};
  if(m=/^c-([a-z0-9]+)(?:-([a-z0-9]+))?(?:-([a-z0-9]+))?$/.exec(h))return{v:'char',id:m[1],tab:m[2]||'',item:m[3]||''};
  return{v:'home'}}

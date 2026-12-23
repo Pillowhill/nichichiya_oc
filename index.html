@@ -565,7 +565,6 @@ function vHome(){const ws=S.worlds;
 function wcard(w){const cs=charsOf(w.id);return `<a class="wcard" href="#w-${w.id}" data-sid="${w.id}" draggable="false">${E(grip('cgrip'))}<div class="cov">${pic(w.cover,w.name)}</div><div class="wb"><h3>${esc(w.name)}</h3>${w.tagline?`<p>${esc(w.tagline)}</p>`:''}<div class="cnt">${cs.length?`<span class="avs">${cs.slice(0,5).map(c=>`<span>${pic(c.avatar,c.name)}</span>`).join('')}</span>`:''}${cs.length} ${esc(L('charCount'))}</div></div></a>`}
 
 /* ---------- world ---------- */
-function vWorld(w,tab){const cs=charsOf(w.id);
 function vWorld(w,tab){tab=tab||'about';const cs=charsOf(w.id);
  const tabs=[
  {k:'about',key:'label:wAbout',l:L('wAbout')},

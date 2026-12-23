@@ -566,6 +566,7 @@ function wcard(w){const cs=charsOf(w.id);return `<a class="wcard" href="#w-${w.i
 
 /* ---------- world ---------- */
 function vWorld(w,tab){const cs=charsOf(w.id);
+function vWorld(w,tab){tab=tab||'about';const cs=charsOf(w.id);
  const tabs=[
  {k:'about',key:'label:wAbout',l:L('wAbout')},
  {k:'chars',key:'label:wChars',l:L('wChars'),n:cs.length},

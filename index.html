@@ -577,7 +577,7 @@ function vWorld(w,tab){tab=tab||'about';const cs=charsOf(w.id);
  ${tabsBar('w-'+w.id,tabs,tab)}<section class="band">${body}</section>`}
 function wChars(w,cs){ const groups=w.charGroups||[];
 const cards=list=>`<div class="cgrid" data-sort="Char" data-p="${w.id}">${list.map(c=>`<a class="ccard" href="#c-${c.id}" data-sid="${c.id}" draggable="false">${E(grip('cgrip'))}<div class="pic">${pic(c.avatar,c.name)}</div><h3>${esc(c.name)}</h3>${c.subtitle?`<p>${esc(c.subtitle)}</p>`:''}</a>`).join('')}</div>`;
-return `<div class="sec-h"><h2>${ed('label:wChars',L('wChars'))}</h2>${E(`<button class="btn pri" data-act="addChar" data-w="${w.id}">${ic('plus')}新增角色</button>`)}</div>
+return `<div class="sec-h"><h2>${ed('label:wChars',L('wChars'))}</h2>${E(`<div class="row"><button class="btn" data-act="manageGroups" data-w="${w.id}">管理分類</button><button class="btn pri" data-act="addChar" data-w="${w.id}">${ic('plus')}新增角色</button></div>`)}</div>
 ${cs.length?groups.length?`${groups.map(g=>{const list=cs.filter(c=>c.charGroupId===g.id);return `<h3>${esc(g.name)}</h3>${list.length?cards(list):''}`}).join('')}${cards(cs.filter(c=>!groups.some(g=>g.id===c.charGroupId)))}`:cards(cs):empty('這個世界觀還沒有角色。',EDIT?`<button class="btn pri" data-act="addChar" data-w="${w.id}">${ic('plus')}新增角色</button>`:'')}`}
 function wAbout(w){const has=w.desc||w.sections.length;
  return `<div class="sec-h"><h2>${ed('label:wAbout',L('wAbout'))}</h2>${E(`<div class="row"><button class="btn" data-act="editWorld" data-id="${w.id}">${ic('edit')}編輯總覽</button><button class="btn pri" data-act="addSec" data-w="${w.id}">${ic('plus')}新增設定段落</button></div>`)}</div>
@@ -1031,6 +1031,45 @@ function endSort(cancel){const s=SD;SD=null;if(!s||!s.on)return;noClick=true;set
  if(!cancel){const d=s.box.dataset,a=LIST[d.sort]&&LIST[d.sort](d);if(a){reorder(a,[...s.box.children].map(x=>x.dataset.sid).filter(Boolean));save()}}render()}
 document.addEventListener('pointerup',()=>endSort(false));document.addEventListener('pointercancel',()=>endSort(true));
 document.addEventListener('dragstart',e=>{if(EDIT&&e.target.closest&&e.target.closest('[data-sort]'))e.preventDefault()});
+function manageGroups(wid){
+ const w=W(wid);if(!w)return;
+ const body=()=>`
+  <div class="tlist">
+   ${(w.charGroups||[]).map(g=>`
+    <div class="titem">
+     <input value="${esc(g.name)}" data-gname="${g.id}" aria-label="分類名稱">
+     <button type="button" class="ib sm" data-gdel="${g.id}" aria-label="刪除分類">${ic('trash')}</button>
+    </div>`).join('')||'<p class="note">目前沒有分類。</p>'}
+  </div>
+  <div class="fl">
+   <span>新增分類</span>
+   <div class="row" style="flex-wrap:nowrap">
+    <input data-gnew placeholder="輸入分類名稱">
+    <button type="button" class="btn pri" data-gadd>新增</button>
+   </div>
+  </div>`;
+ const el=modal({title:`管理「${w.name}」的角色分類`,body:body()});
+ const refresh=()=>{el.querySelector('.mb').innerHTML=body()};
+ el.addEventListener('input',e=>{
+  const id=e.target.dataset.gname;
+  if(!id)return;
+  const g=w.charGroups.find(x=>x.id===id);
+  if(g){g.name=e.target.value;save()}
+ });
+ el.addEventListener('click',e=>{
+  if(e.target.closest('[data-gadd]')){
+   const input=el.querySelector('[data-gnew]');
+   const name=input.value.trim();
+   if(!need(name,'請輸入分類名稱'))return;
+   w.charGroups=w.charGroups||[];
+   w.charGroups.push({id:uid(),name});
+   save();refresh();render();
+   return;
+  }
+  const b=e.target.closest('[data-gdel]');
+  if(b){
+   const id=b.dataset.gdel;const g=w.charGroups.find(x=>x.id===id);if(!g)return;
+   confirmBox(`刪除「${g.name}」分類？`,'分類底下的角色會改為未分類，角色本身不會被刪除。',()=>{w.charGroups=w.charGroups.filter(x=>x.id!==id);S.chars.filter(c=>c.worldId===wid&&c.charGroupId===id).forEach(c=>c.charGroupId='');save();refresh();render();});}});}
 
 /* ---------- actions ---------- */
 function genericDel(kind,d){const a=LIST[kind](d),x=a.find(y=>y.id===d.id);if(!x)return;
@@ -1047,6 +1086,7 @@ const A={
  addWorld(){worldForm()},editWorld(d){worldForm(W(d.id))},
  delWorld(d){const w=W(d.id),cs=charsOf(w.id);confirmBox(`刪除「${w.name}」？`,`會一併刪除其中 ${cs.length} 位角色、時間線與 Paro 分支，無法復原。建議先到設定匯出備份。`,()=>{removeChars(new Set(cs.map(c=>c.id)));S.worlds=S.worlds.filter(x=>x!==w);save();go('')})},
  addChar(d){if(!S.worlds.length){toast('請先建立世界觀');return}charForm(null,d.w)},editChar(d){charForm(C(d.id))},
+manageGroups(d){manageGroups(d.w)},
  delChar(d){const c=C(d.id);confirmBox(`刪除「${c.name}」？`,'角色的介紹、圖片、文章和關係都會刪除，無法復原。',()=>{const wid=c.worldId;removeChars(new Set([c.id]));save();go(W(wid)?'w-'+wid:'')})},
  addSec(d){secForm(d.w)},edSec(d){secForm(d.p,d.id)},
  addEv(d){evForm(d.p,null,d.c)},edEv(d){evForm(d.p,d.id)},

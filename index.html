@@ -576,8 +576,8 @@ function vWorld(w,tab){tab=tab||'about';const cs=charsOf(w.id);
  return `<section class="whead">${w.cover?`<div class="bg"><img src="${esc(U(w.cover))}" alt=""></div>${credit(w.coverArtist,w.coverLink)}`:''}<div class="in"><a class="back" href="#">${ic('back')}${lbl('label:allWorlds',L('allWorlds'))}</a><h1>${ed('world:'+w.id+':name',w.name)}</h1>${w.tagline||EDIT?`<p>${ed('world:'+w.id+':tagline',w.tagline)}</p>`:''}${E(`<div class="row" style="margin-top:18px"><button class="btn sm" data-act="editWorld" data-id="${w.id}">${ic('img')}封面與總覽</button><button class="btn sm" data-act="delWorld" data-id="${w.id}">${ic('trash')}刪除</button></div>`)}</div></section>
  ${tabsBar('w-'+w.id,tabs,tab)}<section class="band">${body}</section>`}
 function wChars(w,cs){ const groups=w.charGroups||[];
-const cards=(list,gid='')=>`<div class="cgrid" data-sort="Char" data-p="${w.id}" data-g="${gid}">${list.map(c=>`<a class="ccard" href="#c-${c.id}" data-sid="${c.id}" draggable="false">${E(grip('cgrip'))}<div class="pic">${pic(c.avatar,c.name)}</div><h3>${esc(c.name)}</h3>${c.subtitle?`<p>${esc(c.subtitle)}</p>`:''}</a>`).join('')}</div>`;
-                       return `<div class="sec-h"><h2>${ed('label:wChars',L('wChars'))}</h2>${E(`<div class="row"><button class="btn" data-act="manageGroups" data-w="${w.id}">管理分類</button><button class="btn pri" data-act="addChar" data-w="${w.id}">${ic('plus')}新增角色</button></div>`)}</div>
+const cards=(list,gid='')=>`<div class="char-group" data-char-group="${gid}"><div class="cgrid" data-sort="Char" data-p="${w.id}" data-g="${gid}" style="min-height:120px">${list.map(c=>`<a class="ccard" href="#c-${c.id}" data-sid="${c.id}" draggable="false">${E(grip('cgrip'))}<div class="pic">${pic(c.avatar,c.name)}</div><h3>${esc(c.name)}</h3>${c.subtitle?`<p>${esc(c.subtitle)}</p>`:''}</a>`).join('')}</div></div>`;
+return `<div class="sec-h"><h2>${ed('label:wChars',L('wChars'))}</h2>${E(`<div class="row"><button class="btn" data-act="manageGroups" data-w="${w.id}">管理分類</button><button class="btn pri" data-act="addChar" data-w="${w.id}">${ic('plus')}新增角色</button></div>`)}</div>
 ${cs.length?groups.length?`${groups.map(g=>{const list=cs.filter(c=>c.charGroupId===g.id);return `<h3>${esc(g.name)}</h3>${cards(list,g.id)}`}).join('')}${cards(cs.filter(c=>!groups.some(g=>g.id===c.charGroupId)))}`:cards(cs):empty('這個世界觀還沒有角色。',EDIT?`<button class="btn pri" data-act="addChar" data-w="${w.id}">${ic('plus')}新增角色</button>`:'')}`}
 function wAbout(w){const has=w.desc||w.sections.length;
  return `<div class="sec-h"><h2>${ed('label:wAbout',L('wAbout'))}</h2>${E(`<div class="row"><button class="btn" data-act="editWorld" data-id="${w.id}">${ic('edit')}編輯總覽</button><button class="btn pri" data-act="addSec" data-w="${w.id}">${ic('plus')}新增設定段落</button></div>`)}</div>
@@ -1026,30 +1026,61 @@ document.addEventListener('pointermove',e=>{
  if(!SD||e.pointerId!==SD.pid)return;
  if(!SD.on){
   if(Math.hypot(e.clientX-SD.x,e.clientY-SD.y)<6)return;
-  SD.on=true;SD.it.classList.add('dragging');document.body.classList.add('sorting');
+  SD.on=true;
+  SD.it.classList.add('dragging');
+  document.body.classList.add('sorting');
  }
  e.preventDefault();
+
  let box=SD.box;
+
  if(SD.box.dataset.sort==='Char'){
   const under=document.elementFromPoint(e.clientX,e.clientY);
-  const target=under&&under.closest('.cgrid[data-sort="Char"]');
-  if(target&&target.dataset.p===SD.box.dataset.p)box=target;
+  const group=under&&under.closest('.char-group');
+  const target=group&&group.querySelector('.cgrid[data-sort="Char"]');
+
+  if(target&&target.dataset.p===SD.box.dataset.p){
+   box=target;
+  }
  }
- const items=[...box.children].filter(x=>x.dataset.sid);
- if(box!==SD.box&&!items.length){
+
+ SD.targetBox=box;
+
+ const items=[...box.children].filter(x=>x.dataset.sid&&x!==SD.it);
+
+ if(SD.it.parentElement!==box){
   box.appendChild(SD.it);
- }else{let best=null,bd=1e9;
-  items.forEach(x=>{const r=x.getBoundingClientRect();const d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));if(d<bd){bd=d;best=x}});
-  if(best&&best!==SD.it){const r=best.getBoundingClientRect();
-   if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
-    const ia=items.indexOf(SD.it),ib=items.indexOf(best);
-    box.insertBefore(SD.it,ia>=0&&ia<ib?best.nextSibling:best);}}}SD.targetBox=box;},{passive:false});
+ }
+
+ if(!items.length){
+  box.appendChild(SD.it);
+ }else{
+  let best=null,bd=Infinity;
+
+  items.forEach(x=>{
+   const r=x.getBoundingClientRect();
+   const d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));
+   if(d<bd){bd=d;best=x}
+  });
+
+  if(best){
+   const r=best.getBoundingClientRect();
+   const after=e.clientY>r.top+r.height/2;
+   box.insertBefore(SD.it,after?best.nextSibling:best);
+  }
+ }
+},{passive:false});
+
 function endSort(cancel){
- const s=SD;SD=null;
+ const s=SD;
+ SD=null;
  if(!s||!s.on)return;
- noClick=true;setTimeout(()=>noClick=false,80);
+
+ noClick=true;
+ setTimeout(()=>noClick=false,80);
  s.it.classList.remove('dragging');
  document.body.classList.remove('sorting');
+
  if(!cancel){
   if(s.box.dataset.sort==='Char'){
    const box=s.targetBox||s.box;
@@ -1057,10 +1088,15 @@ function endSort(cancel){
    const c=S.chars.find(x=>x.id===s.it.dataset.sid);
    const w=W(d.p);
    const gid=d.g||'';
-   if(c&&w&&c.worldId===d.p&&(!gid||w.charGroups.some(g=>g.id===gid))){
+
+   if(c&&w&&c.worldId===d.p&&
+    (!gid||(w.charGroups||[]).some(g=>g.id===gid))){
     c.charGroupId=gid;
     reorder(S.chars,[...box.children].map(x=>x.dataset.sid).filter(Boolean));
-    save();}}else{const d=s.box.dataset,a=LIST[d.sort]&&LIST[d.sort](d);if(a){reorder(a,[...s.box.children].map(x=>x.dataset.sid).filter(Boolean));save();}}}render();}
+    save();}}else{
+   const d=s.box.dataset;
+   const a=LIST[d.sort]&&LIST[d.sort](d);
+   if(a){reorder(a,[...s.box.children].map(x=>x.dataset.sid).filter(Boolean));save();}}}render();}
 document.addEventListener('pointerup',()=>endSort(false));document.addEventListener('pointercancel',()=>endSort(true));
 document.addEventListener('dragstart',e=>{if(EDIT&&e.target.closest&&e.target.closest('[data-sort]'))e.preventDefault()});
 function manageGroups(wid){

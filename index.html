@@ -751,6 +751,11 @@ function vSettings(){const s=S.site,presets=['#d7263d','#e2622b','#c99a06','#1f9
  <section><h2>網站</h2><div class="g2"><label class="fl"><span>網站名稱</span><input value="${esc(s.title)}" data-in="site" data-k="title"></label><label class="fl"><span>副標題</span><input value="${esc(s.subtitle)}" data-in="site" data-k="subtitle" placeholder="例如：我的原創角色與世界"></label></div></section>
  <section><h2>外觀</h2><div class="fl"><span>重點色</span><div class="sw">${presets.map(p=>`<button style="background:${p}" class="${p.toLowerCase()===String(s.accent).toLowerCase()?'on':''}" data-act="accent" data-v="${p}" aria-label="重點色 ${p}"></button>`).join('')}<label class="cpick"><input type="color" value="${esc(s.accent)}" data-in="accentPick" aria-label="自訂重點色">自訂</label></div></div>
  <div class="fl"><span>主題</span><div class="seg">${[['auto','跟隨系統'],['light','淺色'],['dark','深色']].map(([k,l])=>`<button class="${s.theme===k?'on':''}" data-act="theme" data-v="${k}">${l}</button>`).join('')}</div></div>
+<div class="fl">
+ <span>首頁背景圖片</span>
+ <input type="file" accept="image/*" data-homebg>
+ <p class="note" style="margin:0">選擇一張圖片作為首頁背景。</p>
+ ${s.homeBg?`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><img src="${esc(s.homeBg)}" alt="目前的首頁背景" style="width:180px;max-height:100px;object-fit:cover;border-radius:8px"><button class="btn sm" data-act="removeHomeBg">移除圖片</button></div>`:''}</div>
  <div class="demo"><span class="btn pri">主要按鈕</span><span class="tag acc">標籤</span><span class="ln">連結文字</span><span class="note" style="margin:0">預覽重點色</span></div></section>
  <section><h2>介面文字</h2><p class="note" style="margin:0">網站上的固定文字都可以換成你想要的說法。大部分標題在編輯模式下也能直接在頁面上點開修改。</p><div class="lblg">${L_DESC.map(([k,d])=>`<label class="fl"><span>${esc(d)}</span><input value="${esc(L(k))}" data-in="label" data-k="${k}" placeholder="${esc(DEF_L[k])}"></label>`).join('')}</div><div><button class="btn sm" data-act="resetLabels">還原預設文字</button></div></section>
  <section><div class="sec-h" style="margin:0"><h2>介紹模板</h2><button class="btn pri" data-act="addTpl">${ic('plus')}新增模板</button></div><p class="note" style="margin:0">建立角色時可選擇模板，也能在角色的介紹分類隨時套用。勾「長文」的欄位會以段落顯示。</p>
@@ -1248,7 +1253,9 @@ app.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.edit!=
  else if(k==='tpln'){tplOf(t.dataset.t).name=t.value;save()}
  else if(k==='tfl'){const f=tplOf(t.dataset.t).fields.find(x=>x.id===t.dataset.f);if(f){f.label=t.value;save()}}
  else if(k==='accentPick'){S.site.accent=t.value;applyLook();save()}});
-app.addEventListener('change',e=>{const t=e.target;
+app.addEventListener('change',async e=>{const t=e.target;
+ if('homebg' in t.dataset&&t.files?.[0]){
+  try{const u=await readImg(t.files[0],2400);S.site.homeBg=u;save();render();toast('首頁背景圖片已保存');}catch(_){toast('圖片讀取失敗，請再試一次')}return;}
  if(t.dataset.in==='tflong'){const f=tplOf(t.dataset.t).fields.find(x=>x.id===t.dataset.f);if(f){f.long=t.checked;save()}}
  else if(t.dataset.in==='accentPick')render();
  else if(t.dataset.ch==='applyTpl'&&t.value)applyTpl(t.dataset.id,t.value)});

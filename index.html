@@ -103,6 +103,7 @@ main{min-height:60vh}
 
 /* characters */
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(44%,200px),1fr));gap:clamp(14px,2vw,26px)}
+.char-group-title{font-size:24px;font-weight:700;margin:20px 0 12px;}
 .ccard{display:block;text-decoration:none}
 .ccard .pic{aspect-ratio:3/4;border-radius:var(--r);overflow:hidden;background:var(--soft);border:1px solid var(--line)}
 .ccard .pic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
@@ -578,7 +579,7 @@ function vWorld(w,tab){tab=tab||'about';const cs=charsOf(w.id);
 function wChars(w,cs){ const groups=w.charGroups||[];
 const cards=(list,gid='')=>`<div class="char-group" data-char-group="${gid}"><div class="cgrid" data-sort="Char" data-p="${w.id}" data-g="${gid}" style="min-height:120px">${list.map(c=>`<a class="ccard" href="#c-${c.id}" data-sid="${c.id}" draggable="false">${E(grip('cgrip'))}<div class="pic">${pic(c.avatar,c.name)}</div><h3>${esc(c.name)}</h3>${c.subtitle?`<p>${esc(c.subtitle)}</p>`:''}</a>`).join('')}</div></div>`;
 return `<div class="sec-h"><h2>${ed('label:wChars',L('wChars'))}</h2>${E(`<div class="row"><button class="btn" data-act="manageGroups" data-w="${w.id}">管理分類</button><button class="btn pri" data-act="addChar" data-w="${w.id}">${ic('plus')}新增角色</button></div>`)}</div>
-${cs.length?groups.length?`${groups.map(g=>{const list=cs.filter(c=>c.charGroupId===g.id);return `<h3>${esc(g.name)}</h3>${cards(list,g.id)}`}).join('')}${cards(cs.filter(c=>!groups.some(g=>g.id===c.charGroupId)))}`:cards(cs):empty('這個世界觀還沒有角色。',EDIT?`<button class="btn pri" data-act="addChar" data-w="${w.id}">${ic('plus')}新增角色</button>`:'')}`}
+${cs.length?groups.length?`${groups.map(g=>{const list=cs.filter(c=>c.charGroupId===g.id);return `<h3 class="char-group-title">${esc(g.name)}</h3>${cards(list,g.id)}`}).join('')}${cards(cs.filter(c=>!groups.some(g=>g.id===c.charGroupId)))}`:cards(cs):empty('這個世界觀還沒有角色。',EDIT?`<button class="btn pri" data-act="addChar" data-w="${w.id}">${ic('plus')}新增角色</button>`:'')}`}
 function wAbout(w){const has=w.desc||w.sections.length;
  return `<div class="sec-h"><h2>${ed('label:wAbout',L('wAbout'))}</h2>${E(`<div class="row"><button class="btn" data-act="editWorld" data-id="${w.id}">${ic('edit')}編輯總覽</button><button class="btn pri" data-act="addSec" data-w="${w.id}">${ic('plus')}新增設定段落</button></div>`)}</div>
  ${w.desc?`<div class="prose lead">${fmt(w.desc)}</div>`:''}${!has?empty('尚未撰寫世界設定。'):''}
@@ -1101,10 +1102,13 @@ document.addEventListener('pointerup',()=>endSort(false));document.addEventListe
 document.addEventListener('dragstart',e=>{if(EDIT&&e.target.closest&&e.target.closest('[data-sort]'))e.preventDefault()});
 function manageGroups(wid){
  const w=W(wid);if(!w)return;
+ let draggingGroupId='';
+
  const body=()=>`
   <div class="tlist">
    ${(w.charGroups||[]).map(g=>`
-    <div class="titem">
+    <div class="titem" data-gitem="${g.id}">
+     <span class="grip" draggable="true" data-gdrag="${g.id}" title="拖曳調整順序">${ic('grip')}</span>
      <input value="${esc(g.name)}" data-gname="${g.id}" aria-label="分類名稱">
      <button type="button" class="ib sm" data-gdel="${g.id}" aria-label="刪除分類">${ic('trash')}</button>
     </div>`).join('')||'<p class="note">目前沒有分類。</p>'}
@@ -1116,14 +1120,50 @@ function manageGroups(wid){
     <button type="button" class="btn pri" data-gadd>新增</button>
    </div>
   </div>`;
+
  const el=modal({title:`管理「${w.name}」的角色分類`,body:body()});
  const refresh=()=>{el.querySelector('.mb').innerHTML=body()};
+
  el.addEventListener('input',e=>{
   const id=e.target.dataset.gname;
   if(!id)return;
   const g=w.charGroups.find(x=>x.id===id);
   if(g){g.name=e.target.value;save()}
  });
+
+ el.addEventListener('dragstart',e=>{
+  const h=e.target.closest('[data-gdrag]');
+  if(!h)return;
+  draggingGroupId=h.dataset.gdrag;
+  e.dataTransfer.effectAllowed='move';
+  e.dataTransfer.setData('text/plain',draggingGroupId);
+ });
+
+ el.addEventListener('dragover',e=>{
+  if(!draggingGroupId)return;
+  const item=e.target.closest('[data-gitem]');
+  if(!item||item.dataset.gitem===draggingGroupId)return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect='move';
+ });
+
+ el.addEventListener('drop',e=>{
+  if(!draggingGroupId)return;
+  const item=e.target.closest('[data-gitem]');
+  if(!item)return;
+  e.preventDefault();
+
+  const from=w.charGroups.findIndex(g=>g.id===draggingGroupId);
+  const to=w.charGroups.findIndex(g=>g.id===item.dataset.gitem);
+
+  if(from<0||to<0||from===to)return;
+
+  const [moving]=w.charGroups.splice(from,1);
+    w.charGroups.splice(to,0,moving);
+draggingGroupId='';save();refresh();render();});
+
+ el.addEventListener('dragend',()=>{draggingGroupId='';});
+
  el.addEventListener('click',e=>{
   if(e.target.closest('[data-gadd]')){
    const input=el.querySelector('[data-gnew]');
@@ -1134,10 +1174,20 @@ function manageGroups(wid){
    save();refresh();render();
    return;
   }
+
   const b=e.target.closest('[data-gdel]');
   if(b){
-   const id=b.dataset.gdel;const g=w.charGroups.find(x=>x.id===id);if(!g)return;
-   confirmBox(`刪除「${g.name}」分類？`,'分類底下的角色會改為未分類，角色本身不會被刪除。',()=>{w.charGroups=w.charGroups.filter(x=>x.id!==id);S.chars.filter(c=>c.worldId===wid&&c.charGroupId===id).forEach(c=>c.charGroupId='');save();refresh();render();});}});}
+   const id=b.dataset.gdel;
+   const g=w.charGroups.find(x=>x.id===id);
+   if(!g)return;
+   confirmBox(`刪除「${g.name}」分類？`,'分類底下的角色會改為未分類，角色本身不會被刪除。',()=>{
+    w.charGroups=w.charGroups.filter(x=>x.id!==id);
+    S.chars.filter(c=>c.worldId===wid&&c.charGroupId===id).forEach(c=>c.charGroupId='');
+    save();refresh();render();
+   });
+  }
+ });
+}
 
 /* ---------- actions ---------- */
 function genericDel(kind,d){const a=LIST[kind](d),x=a.find(y=>y.id===d.id);if(!x)return;

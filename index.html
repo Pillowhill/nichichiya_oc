@@ -1206,6 +1206,7 @@ function genericDel(kind,d){const a=LIST[kind](d),x=a.find(y=>y.id===d.id);if(!x
 function removeChars(ids){S.chars=S.chars.filter(c=>!ids.has(c.id));S.chars.forEach(c=>{if(ids.has(c.paroOf)){c.paroOf='';c.paroUnder=''}c.paros.forEach(v=>{if(ids.has(v.paroOf)){v.paroOf='';v.paroUnder=''}})});S.chars.forEach(c=>c.tabs.forEach(t=>{if(t.type==='gallery'||t.type==='articles')t.items.forEach(g=>{g.with=(g.with||[]).filter(x=>!ids.has(x))})}));S.chars.forEach(c=>c.relations=c.relations.filter(r=>!ids.has(r.to)));S.worlds.forEach(w=>w.events.forEach(e=>e.chars=e.chars.filter(x=>!ids.has(x))))}
 const A={
  toggleEdit(){EDIT=!EDIT;try{localStorage.setItem('oc-edit',EDIT?'1':'0')}catch(e){}render()},
+removeHomeBg(){S.site.homeBg='';save();render();toast('已移除首頁背景圖片')},
  addWorld(){worldForm()},editWorld(d){worldForm(W(d.id))},
  delWorld(d){const w=W(d.id),cs=charsOf(w.id);confirmBox(`刪除「${w.name}」？`,`會一併刪除其中 ${cs.length} 位角色、時間線與 Paro 分支，無法復原。建議先到設定匯出備份。`,()=>{removeChars(new Set(cs.map(c=>c.id)));S.worlds=S.worlds.filter(x=>x!==w);save();go('')})},
  addChar(d){if(!S.worlds.length){toast('請先建立世界觀');return}charForm(null,d.w)},editChar(d){charForm(C(d.id))},

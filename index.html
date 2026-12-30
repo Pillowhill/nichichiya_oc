@@ -547,7 +547,7 @@ function render(){ROs.splice(0).forEach(o=>o.disconnect());GR=[];
  if(R.v==='char'&&!C(R.id))R={v:'home'};
  if(R.v==='settings'&&PUB)R={v:'home'};
  const body=R.v==='world'?vWorld(W(R.id),R.tab):R.v==='paro'?vParo(W(R.id),W(R.id).paros.find(p=>p.id===R.pid)):R.v==='char'?vChar(C(R.id),R.tab,R.item):R.v==='settings'?vSettings():vHome();
- app.innerHTML=topbar()+'<main'+(R.v==='home'&&S.site.homeBg?` style="background-image:url('${esc(S.site.homeBg)}');background-size:cover;background-position:center;background-repeat:no-repeat"`:'')+'>'+body+'</main>'+footer();
+ app.innerHTML=topbar()+'<main'+(R.v==='home'&&S.site.homeBg?` style="background-image:url('${esc(S.site.homeBg)}');background-size:cover;background-position:center;background-repeat:no-repeat;background-attachment:fixed"`:'')+'>'+body+'</main>'+footer();
  const key=R.v+(R.id||'')+(R.pid||'')+(R.item||'');if(key!==lastKey){lastKey=key;window.scrollTo(0,0)}
  mountGraphs();if(EDIT)mdBars(app)}
 

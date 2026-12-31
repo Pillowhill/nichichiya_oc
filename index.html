@@ -84,6 +84,29 @@ main{min-height:60vh}
 .avs{display:flex;padding-left:6px}.avs>span{width:28px;height:28px;border-radius:50%;border:2px solid var(--card);margin-left:-6px;overflow:hidden;background:var(--soft)}.avs img{width:100%;height:100%;object-fit:cover;display:block}
 
 /* world header */
+/* profile card */
+.profile-card{width:90%;max-width:1320px;margin:0 auto 28px;padding:20px 26px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:30px;align-items:center;color:#e9e4dc;background:linear-gradient(135deg,#171615,#0d0d0d);border:1px solid #514b43;border-radius:18px;box-shadow:0 12px 35px rgba(0,0,0,.16);overflow:hidden;}
+.profile-intro{display:grid;grid-template-columns:160px minmax(0,1fr);gap:22px;align-items:center;}
+.profile-avatar{width:160px;aspect-ratio:1;border:1px solid #756b60;padding:5px;background:#292522;}
+.profile-avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+.profile-name{font:700 28px/1.4 var(--serif);margin:0 0 4px;}
+.profile-role{font:italic 12px/1.6 var(--serif);letter-spacing:.16em;color:#b7aa9b;margin-bottom:12px;}
+.profile-desc{font-size:14px;line-height:1.9;color:#c9c1b8;}
+.profile-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;}
+.profile-links a{color:#e9e4dc;font-size:13px;text-decoration:none;}
+.profile-links a:hover{color:#c7a98b}
+.profile-content{border-left:1px solid #514b43;padding-left:30px;min-height:150px;}
+.profile-tabs{display:flex;flex-wrap:wrap;border:1px solid #62584e;border-radius:999px;overflow:hidden;margin-bottom:18px;}
+.profile-tabs button{flex:1;min-height:36px;padding:5px 12px;border:0;background:transparent;color:#d3c9bd;font:500 13px var(--sans);cursor:pointer;}
+.profile-tabs button.active{background:#ded5c9;color:#211e1b;border-radius:999px;}
+.profile-panel{color:#d1c8bd;font-size:14px;line-height:1.9;}
+.profile-panel h3{font:italic 13px var(--serif);letter-spacing:.2em;color:#b7aa9b;margin:0 0 10px;}
+@media(max-width:700px){
+  .profile-card{grid-template-columns:1fr;padding:18px;gap:22px;}
+  .profile-intro{grid-template-columns:110px minmax(0,1fr);gap:14px;}
+  .profile-avatar{width:110px}
+  .profile-name{font-size:22px}
+  .profile-content{border-left:0;border-top:1px solid #514b43;padding:20px 0 0;}}
 .whead{position:relative;min-height:clamp(260px,36vw,420px);display:flex;align-items:flex-end;color:#fff;background:#151515;overflow:hidden}
 .whead .bg{position:absolute;inset:0}.whead .bg img{width:100%;height:100%;object-fit:cover;display:block}
 .whead::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 25%,rgba(0,0,0,.78))}
@@ -496,7 +519,7 @@ const newTab=(type,name)=>({id:uid(),type,name:name||TYPES[type].name,items:[],b
 
 const arr=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==='object').map(x=>Object.assign({id:uid()},x));
 function norm(d){d=d&&typeof d==='object'?d:{};
- d.site=Object.assign({title:'OC 檔案館',subtitle:'',accent:'#d7263d',theme:'auto'},d.site||{});
+ d.site=Object.assign({title:'OC 檔案館',subtitle:'',accent:'#d7263d',theme:'auto',profileCard:{avatar:'',name:'',role:'',intro:'',links:[],tabs:[]}},d.site||{});
  d.labels=Object.assign({},DEF_L,d.labels||{});
  d.defaultTabs=Array.isArray(d.defaultTabs)?d.defaultTabs.filter(t=>t&&TYPES[t.type]).map(t=>t.type==='gallery'&&t.name==='委託圖庫'?Object.assign({},t,{name:'圖庫'}):t):null;
  d.templates=arr(d.templates).map(t=>Object.assign({name:'模板'},t,{fields:arr(t.fields).map(f=>Object.assign({label:'',long:false},f))}));

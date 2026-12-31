@@ -1215,26 +1215,25 @@ draggingGroupId='';save();refresh();render();});
    const name=input.value.trim();
    if(!need(name,'請輸入分類名稱'))return;
    w.charGroups=w.charGroups||[];
-   w.charGroups.push({id:uid(),name});
-   save();refresh();render();
-   return;
-  }
+   w.charGroups.push({id:uid(),name});save();refresh();render();return;}
 
   const b=e.target.closest('[data-gdel]');
-  if(b){
-   const id=b.dataset.gdel;
-   const g=w.charGroups.find(x=>x.id===id);
-   if(!g)return;
-   confirmBox(`刪除「${g.name}」分類？`,'分類底下的角色會改為未分類，角色本身不會被刪除。',()=>{
-    w.charGroups=w.charGroups.filter(x=>x.id!==id);
-    S.chars.filter(c=>c.worldId===wid&&c.charGroupId===id).forEach(c=>c.charGroupId='');
-    save();refresh();render();
-   });
-  }
- });
-}
+  if(b){const id=b.dataset.gdel;const g=w.charGroups.find(x=>x.id===id);
+   if(!g)return;confirmBox(`刪除「${g.name}」分類？`,'分類底下的角色會改為未分類，角色本身不會被刪除。',()=>{w.charGroups=w.charGroups.filter(x=>x.id!==id);S.chars.filter(c=>c.worldId===wid&&c.charGroupId===id).forEach(c=>c.charGroupId='');save();refresh();render();});}});}
 
 /* ---------- actions ---------- */
+   document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-profile-tab]');
+ if(!b)return;
+ const card=b.closest('.profile-card');
+ if(!card)return;
+ const i=Number(b.dataset.profileTab);
+ const p=S.site.profileCard||{};
+ const t=(p.tabs||[])[i];
+ if(!t)return;
+ card.querySelectorAll('[data-profile-tab]').forEach((x,j)=>{x.classList.toggle('active',j===i);});
+ const panel=card.querySelector('[data-profile-panel]');
+ if(panel)panel.innerHTML=`<h3>${esc(t.name||'')}</h3>${esc(t.body||'')}`;});
 function genericDel(kind,d){const a=LIST[kind](d),x=a.find(y=>y.id===d.id);if(!x)return;
  const run=()=>{const i=a.indexOf(x);if(i<0)return;
   if(kind==='Paro'){a.forEach(y=>{if(y.parent===x.id)y.parent=x.parent||''});S.chars.forEach(c=>{if(c.paroUnder===x.id)c.paroUnder='';c.paros.forEach(v=>{if(v.paroUnder===x.id)v.paroUnder=''})});S.chars.forEach(c=>c.paros=c.paros.filter(v=>v.paroId!==x.id))}

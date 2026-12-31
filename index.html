@@ -796,6 +796,18 @@ function vSettings(){const s=S.site,presets=['#d7263d','#e2622b','#c99a06','#1f9
  <input type="file" accept="image/*" data-homebg>
  <p class="note" style="margin:0">選擇一張圖片作為首頁背景。</p>
  ${s.homeBg?`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><img src="${esc(s.homeBg)}" alt="目前的首頁背景" style="width:180px;max-height:100px;object-fit:cover;border-radius:8px"><button class="btn sm" data-act="removeHomeBg">移除圖片</button></div>`:''}</div>
+  <section>
+  <h2>個人名片</h2>
+  <p class="note" style="margin:0">編輯首頁個人介紹名片的基本資料。</p>
+  <label class="fl">
+   <span>名稱</span>
+   <input type="text" placeholder="輸入你的名稱">
+  </label>
+  <label class="fl">
+   <span>身分標籤</span>
+   <input type="text" placeholder="例如：Illustrator / OC Creator">
+  </label>
+  <label class="fl"><span>個人簡介</span><textarea rows="3" placeholder="寫下你的個人介紹。"></textarea></label></section>
  <div class="demo"><span class="btn pri">主要按鈕</span><span class="tag acc">標籤</span><span class="ln">連結文字</span><span class="note" style="margin:0">預覽重點色</span></div></section>
  <section><h2>介面文字</h2><p class="note" style="margin:0">網站上的固定文字都可以換成你想要的說法。大部分標題在編輯模式下也能直接在頁面上點開修改。</p><div class="lblg">${L_DESC.map(([k,d])=>`<label class="fl"><span>${esc(d)}</span><input value="${esc(L(k))}" data-in="label" data-k="${k}" placeholder="${esc(DEF_L[k])}"></label>`).join('')}</div><div><button class="btn sm" data-act="resetLabels">還原預設文字</button></div></section>
  <section><div class="sec-h" style="margin:0"><h2>介紹模板</h2><button class="btn pri" data-act="addTpl">${ic('plus')}新增模板</button></div><p class="note" style="margin:0">建立角色時可選擇模板，也能在角色的介紹分類隨時套用。勾「長文」的欄位會以段落顯示。</p>
